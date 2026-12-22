@@ -1,0 +1,53 @@
+name: Build & Release APK
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle 8.8
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.8"
+
+      - name: Build My Widget Hub APK
+        run: gradle assembleRelease --no-daemon
+
+      - name: Verify APK output
+        run: ls -lh "app/build/outputs/apk/release/"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          name: "My Widget Hub ${{ github.ref_name }}"
+          body: |
+            5 resizable GTA VI Vice City transparent glass Android Jetpack Glance widgets (Weather & Time, System & Battery, Vice Media Deck, Daily Habits, Next Agenda), each with independent settings.
+
+            Download **`My Widget Hub.apk`** below on your Android phone and tap it to install (enable *Install unknown apps* if prompted).
+          files: app/build/outputs/apk/release/My Widget Hub.apk
+          generate_release_notes: false
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: My-Widget-Hub-apk
+          path: app/build/outputs/apk/release/My Widget Hub.apk
