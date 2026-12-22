@@ -88,16 +88,6 @@
                 android:resource="@xml/calendar_widget_info" />
         </receiver>
 
-        <!-- Notification listener for live media session control -->
-        <service
-            android:name=".service.ViceMediaListenerService"
-            android:exported="true"
-            android:label="Vice Glass Media Sync"
-            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
-            <intent-filter>
-                <action android:name="android.service.notification.NotificationListenerService" />
-            </intent-filter>
-        </service>
     </application>
 
 </manifest>

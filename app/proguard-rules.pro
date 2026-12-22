@@ -6,5 +6,4 @@
 -keep class * extends androidx.glance.appwidget.GlanceAppWidgetReceiver { *; }
 -keep class * implements androidx.glance.appwidget.action.ActionCallback { *; }
 -keep class * extends androidx.work.CoroutineWorker { *; }
--keep class * extends android.service.notification.NotificationListenerService { *; }
 -dontwarn java.lang.invoke.**

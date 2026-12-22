@@ -3,7 +3,6 @@ package com.example.weathertimewidget
 import android.Manifest
 import android.content.Intent
 import android.os.Bundle
-import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -502,16 +501,17 @@ private fun MediaConfigTab() {
     val scope = rememberCoroutineScope()
     val flow = remember(context) { MediaWidgetStore.observe(context) }
     val state by flow.collectAsState(initial = MediaWidgetState())
-    val hasAccess = remember(context) { MediaControlHelper.isListenerEnabled(context) }
 
     var sliderOpacity by remember(state.glassOpacity) { mutableFloatStateOf(state.glassOpacity) }
+    var titleInput by remember(state.title) { mutableStateOf(state.title) }
+    var artistInput by remember(state.artist) { mutableStateOf(state.artist) }
     var statusMessage by remember { mutableStateOf<String?>(null) }
 
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         VicePreviewBackdrop(
             opacity = sliderOpacity,
             showPalm = state.showPalmWatermark,
-            badge = if (state.hasActiveSession) "NOW PLAYING · 4×2" else "VICE RADIO · 4×2",
+            badge = "VICE RADIO · 4×2",
             title = state.title,
             subtitle = "${state.artist} · ${if (state.isPlaying) "Playing" else "Paused"}"
         )
@@ -535,28 +535,62 @@ private fun MediaConfigTab() {
             }
         )
 
-        if (!hasAccess) {
-            OutlinedButton(
+        OutlinedTextField(
+            value = titleInput,
+            onValueChange = { titleInput = it },
+            label = { Text("Deck title") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        OutlinedTextField(
+            value = artistInput,
+            onValueChange = { artistInput = it },
+            label = { Text("Station / subtitle") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Button(
                 onClick = {
-                    context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                    scope.launch {
+                        MediaWidgetStore.updatePlayback(
+                            context = context,
+                            title = titleInput.trim().ifEmpty { "Midnight Ocean Drive" },
+                            artist = artistInput.trim().ifEmpty { "Vice Radio FM" },
+                            sourceApp = "Vice Deck",
+                            isPlaying = MediaControlHelper.isMusicActive(context),
+                            hasActiveSession = false
+                        )
+                        MediaWidget().updateAll(context)
+                        statusMessage = "Deck labels updated"
+                    }
                 },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.weight(1f)
             ) {
-                Text("Grant Media Session Access")
+                Text("Save Labels")
             }
-        } else {
+
             OutlinedButton(
                 onClick = {
                     scope.launch {
-                        MediaControlHelper.syncNow(context)
-                        statusMessage = "Synced active media player"
+                        MediaControlHelper.sendCommand(context, MediaControlHelper.Command.PLAY_PAUSE)
+                        statusMessage = "Sent Play/Pause key"
                     }
-                },
-                modifier = Modifier.fillMaxWidth()
+                }
             ) {
-                Text("Sync Active Player Now")
+                Text("Play / Pause")
             }
         }
+
+        Text(
+            text = "Controls use standard Android media keys (no notification access needed) so Play Protect allows installation.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
 
         Button(
             onClick = {
