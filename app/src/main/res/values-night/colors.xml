@@ -1,0 +1,7 @@
+<resources>
+    <color name="widget_clock_primary">#FBF7FF</color>
+    <color name="widget_clock_date">#52EEFF</color>
+    <color name="widget_clock_muted">#C7F3E4FF</color>
+    <color name="widget_clock_shadow">#99FF2E93</color>
+    <color name="widget_loading_bg">#85180B2A</color>
+</resources>

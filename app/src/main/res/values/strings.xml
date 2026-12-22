@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">My Widget Hub</string>
+
+    <string name="widget_name">Weather &amp; Time (4×2)</string>
+    <string name="widget_description">Live clock, current weather, and 4-hour forecast in a transparent Vice glass card.</string>
+
+    <string name="widget_stats_name">System &amp; Battery (2×2)</string>
+    <string name="widget_stats_description">Live battery level, RAM usage, and storage in a compact Vice glass card.</string>
+
+    <string name="widget_media_name">Vice Media Deck (4×2)</string>
+    <string name="widget_media_description">Now playing track and playback controls in a transparent Vice glass card.</string>
+
+    <string name="widget_habits_name">Daily Habits (4×2)</string>
+    <string name="widget_habits_description">Interactive daily checklist with glowing progress bar on your home screen.</string>
+
+    <string name="widget_calendar_name">Next Agenda (4×2)</string>
+    <string name="widget_calendar_description">Upcoming calendar events in a sleek transparent Vice glass agenda card.</string>
+</resources>
